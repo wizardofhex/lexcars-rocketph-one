@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Daily-refreshed dashboard of used Honda and Toyota listings under $13,000 within 50 miles of Media, PA. Top 10 picks ranked for a young driver.">
+<meta property="og:title" content="Lex's Used Car Dashboard">
+<meta property="og:description" content="Top Honda &amp; Toyota deals near Media, PA, refreshed daily.">
+<title>Lex's Used Car Dashboard</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f7f8fa;
+    color: #1a1d24;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
+  header.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 18px;
+  }
+  header.top h1 { margin: 0 0 4px 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  header.top .sub { color: #5b6472; font-size: 13px; }
+  .badges-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .date-pill {
+    background: #1a1d24; color: #fff;
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+  }
+  .refresh-pill {
+    background: #fff; border: 1px solid #d3d8e0;
+    color: #1a1d24; padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    font-family: inherit;
+  }
+  .refresh-pill:hover { border-color: #1a1d24; }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 18px; font-size: 13px;
+  }
+  .filter-bar .pill {
+    background: #f3f5f8; border-radius: 6px;
+    padding: 4px 10px; color: #2c3340; font-weight: 500;
+  }
+
+  .tabs {
+    display: flex; gap: 2px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 20px; overflow-x: auto;
+  }
+  .tab {
+    background: none; border: none;
+    padding: 10px 16px; font-size: 14px;
+    font-weight: 500; cursor: pointer;
+    color: #5b6472;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    margin-bottom: -1px;
+    font-family: inherit;
+  }
+  .tab:hover { color: #1a1d24; }
+  .tab.active { color: #1a1d24; border-bottom-color: #1a1d24; font-weight: 600; }
+  .tab .badge-count {
+    display: inline-block;
+    background: #e5e7eb; color: #5b6472;
+    border-radius: 999px; padding: 1px 8px;
+    font-size: 11px; margin-left: 6px;
+    font-weight: 600;
+  }
+  .tab.active .badge-count { background: #1a1d24; color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .panel-header {
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .panel-header .meta { font-size: 12px; color: #8a92a0; }
+  .panel-header .meta .stat { color: #1a1d24; font-weight: 600; }
+  .panel-header a.search-link {
+    background: #fff; border: 1px solid #d3d8e0;
+    border-radius: 8px; padding: 6px 12px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    color: #1a1d24; text-decoration: none;
+  }
+  .panel-header a.search-link:hover { border-color: #1a1d24; }
+
+  .listing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .listing {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color .15s, box-shadow .15s;
+    position: relative;
+  }
+  .listing:hover { border-color: #c9cfd9; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .listing .deal-badge {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 8px; border-radius: 4px;
+  }
+  .deal-Great { background: #d1fae5; color: #065f46; }
+  .deal-Good  { background: #dbeafe; color: #1e40af; }
+  .deal-Fair  { background: #fef3c7; color: #92400e; }
+  .deal-High  { background: #fee2e2; color: #991b1b; }
+  .deal-Excellent { background: #d1fae5; color: #065f46; }
+
+  .listing .hd {
+    font-size: 15px; font-weight: 700;
+    color: #1a1d24;
+    line-height: 1.25;
+    margin-right: 70px;
+  }
+  .listing .trim { font-size: 12px; color: #5b6472; }
+  .listing .price {
+    font-size: 22px; font-weight: 700;
+    color: #0d8a4f;
+    margin: 4px 0 0;
+  }
+  .listing .specs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    font-size: 12px; color: #2c3340;
+    margin-top: 2px;
+  }
+  .listing .specs span {
+    background: #f3f5f8; padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .listing .verify-row {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .listing .verify-row .vchip {
+    font-size: 10px; font-weight: 600;
+    background: #ecfccb; color: #365314;
+    padding: 2px 6px; border-radius: 3px;
+  }
+  .listing .loc { font-size: 12px; color: #5b6472; margin-top: 2px; }
+  .listing a.view {
+    margin-top: auto;
+    display: inline-block;
+    text-align: center;
+    background: #1a1d24; color: #fff;
+    text-decoration: none; padding: 8px 12px;
+    border-radius: 6px; font-size: 13px;
+    font-weight: 600;
+  }
+  .listing a.view:hover { opacity: 0.9; }
+  .listing.has-vin a.view { background: #1a1d24; }
+
+  .empty {
+    text-align: center; padding: 40px 20px;
+    color: #5b6472; font-size: 14px;
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px;
+  }
+
+  .launch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .launch-card {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .launch-card .nm { font-weight: 700; font-size: 15px; }
+  .launch-card .why { font-size: 12px; color: #5b6472; flex-grow: 1; }
+  .launch-card .links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .launch-card a {
+    flex: 1; min-width: 80px; text-align: center;
+    background: #1a1d24; color: #fff;
+    text-decoration: none; padding: 7px 10px;
+    border-radius: 6px; font-size: 12px;
+    font-weight: 600;
+  }
+  .checklist {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 10px; padding: 16px;
+  }
+  .checklist h3 { margin: 0 0 8px 0; font-size: 14px; }
+  .checklist ul { margin: 0; padding-left: 18px; font-size: 13px; color: #2c3340; }
+  .checklist li { margin-bottom: 4px; }
+  .vin-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  .vin-tools a {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 8px; padding: 10px;
+    text-decoration: none; color: #1a1d24;
+    font-size: 13px;
+  }
+  .vin-tools a:hover { border-color: #1a1d24; }
+  .vin-tools a .t { font-weight: 700; display: block; }
+  .vin-tools a .d { color: #5b6472; font-size: 11px; }
+
+  .note-box {
+    background: #f0f7ff; border: 1px solid #cfe3ff;
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; color: #1e3a5f;
+    margin-bottom: 16px;
+  }
+  .warn-box {
+    background: #fffbe6; border: 1px solid #ffe58a;
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; color: #6b5400;
+    margin-bottom: 16px;
+  }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: #5b6472; font-weight: 600; margin: 18px 0 10px 0; }
+
+  /* Top 10 Picks card */
+  .pick {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 12px; padding: 16px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .pick:hover { border-color: #c9cfd9; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .pick .rank {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: #1a1d24; color: #fff;
+    font-size: 22px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .pick.rank-1 .rank { background: linear-gradient(135deg, #f5d061 0%, #d6a635 100%); color: #4a3a00; }
+  .pick.rank-2 .rank { background: linear-gradient(135deg, #d8d8d8 0%, #a8a8a8 100%); color: #2a2a2a; }
+  .pick.rank-3 .rank { background: linear-gradient(135deg, #d49b6a 0%, #a26b3c 100%); color: #2a1a00; }
+
+  .pick .body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .pick .title-row {
+    display: flex; align-items: baseline;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .pick .title-row .ymm {
+    font-size: 17px; font-weight: 700; color: #1a1d24;
+  }
+  .pick .title-row .trim {
+    font-size: 13px; color: #5b6472;
+  }
+  .pick .meta-row {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    align-items: center; font-size: 13px;
+  }
+  .pick .price-tag {
+    font-size: 18px; font-weight: 700; color: #0d8a4f;
+  }
+  .pick .meta-tag {
+    background: #f3f5f8; color: #2c3340;
+    padding: 3px 9px; border-radius: 4px;
+    font-size: 12px;
+  }
+  .pick .source-tag {
+    background: #1a1d24; color: #fff;
+    padding: 3px 9px; border-radius: 4px;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .pick .verify-tag {
+    background: #ecfccb; color: #365314;
+    padding: 3px 9px; border-radius: 4px;
+    font-size: 11px; font-weight: 600;
+  }
+  .pick .deal-tag {
+    background: #d1fae5; color: #065f46;
+    padding: 3px 9px; border-radius: 4px;
+    font-size: 11px; font-weight: 600;
+  }
+  .pick .section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  @media (max-width: 720px) {
+    .pick .section-grid { grid-template-columns: 1fr; }
+  }
+  .pick .section {
+    background: #f9fafb;
+    border-radius: 8px;
+    padding: 10px 12px;
+    border-left: 3px solid #e5e7eb;
+  }
+  .pick .section.good   { border-left-color: #10b981; }
+  .pick .section.verify { border-left-color: #f59e0b; }
+  .pick .section.bottom { border-left-color: #1a1d24; }
+  .pick .section .lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5b6472;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .pick .section p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #2c3340;
+    line-height: 1.45;
+  }
+  .pick .actions {
+    display: flex; gap: 8px;
+    margin-top: 6px;
+  }
+  .pick .actions a {
+    background: #1a1d24; color: #fff;
+    text-decoration: none; padding: 7px 14px;
+    border-radius: 6px; font-size: 12px;
+    font-weight: 600;
+  }
+  .pick .actions a:hover { opacity: 0.9; }
+  .pick .actions a.secondary {
+    background: #fff; color: #1a1d24;
+    border: 1px solid #d3d8e0;
+  }
+  .top10-intro p { margin: 0 0 6px; font-size: 13px; line-height: 1.5; }
+  .top10-intro p:last-child { margin-bottom: 0; }
+  .top10-intro b { color: #0d2540; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>Used Honda &amp; Toyota near Media, PA</h1>
+      <div class="sub">Top listings under $13,000 within 50 miles of 19063. Refreshed each morning by a scheduled task.</div>
+    </div>
+    <div class="badges-row">
+      <div class="date-pill" id="datePill">—</div>
+    </div>
+  </header>
+
+  <div class="filter-bar">
+    <span class="pill">Honda + Toyota</span>
+    <span class="pill">$8,000 – $13,000</span>
+    <span class="pill">50 mi from 19063</span>
+    <span class="pill">Clean title</span>
+    <span class="pill">No accidents</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="top10"    >★ Top 10 Picks</button>
+    <button class="tab"        data-tab="carscom"  >Cars.com</button>
+    <button class="tab"        data-tab="cgHonda"  >CarGurus Honda</button>
+    <button class="tab"        data-tab="cgToyota" >CarGurus Toyota</button>
+    <button class="tab"        data-tab="autotrader">AutoTrader</button>
+    <button class="tab"        data-tab="truecar"  >TrueCar</button>
+    <button class="tab"        data-tab="othersites">Other Sites</button>
+    <button class="tab"        data-tab="checklist" >Buyer Checklist</button>
+  </div>
+
+  <!-- Top 10 Picks (default tab) -->
+  <div class="tab-panel active" id="panel-top10">
+    <div class="note-box" id="top10-intro"></div>
+    <div id="content-top10"></div>
+    <div class="warn-box" style="margin-top: 16px"><b>Important caveat:</b> No web listing replaces a pre-purchase inspection by an independent mechanic ($100–200). These rankings reflect the data on the listing card — a real test drive, OBD-II scan, and undercarriage check can flip any of these. Every recommendation here assumes a clean PPI.</div>
+  </div>
+
+  <!-- Cars.com -->
+  <div class="tab-panel" id="panel-carscom">
+    <div class="note-box">Cars.com URL filters honor "no accidents" and "clean title" automatically — every listing here meets those criteria.</div>
+    <div class="panel-header">
+      <div class="meta" id="meta-carscom">—</div>
+      <a class="search-link" target="_blank" rel="noopener" href="https://www.cars.com/shopping/results/?stock_type=used&makes[]=honda&makes[]=toyota&list_price_min=8000&list_price_max=13000&maximum_distance=50&zip=19063&no_accidents=true&clean_title=true&sort=list_price">Open full search →</a>
+    </div>
+    <div id="content-carscom"></div>
+  </div>
+
+  <!-- CarGurus Honda -->
+  <div class="tab-panel" id="panel-cgHonda">
+    <div class="warn-box">CarGurus URL doesn't auto-filter "no accidents" or "clean title" — verify on each listing page. Deal rating shown in the badge.</div>
+    <div class="panel-header">
+      <div class="meta" id="meta-cgHonda">—</div>
+      <a class="search-link" target="_blank" rel="noopener" href="https://www.cargurus.com/Cars/inventorylisting/viewDetailsFilterViewInventoryListing.action?sourceContext=carGurusHomePageModel&entitySelectingHelper.selectedEntity=m6&zip=19063&distance=50&minPrice=8000&maxPrice=13000">Open full search →</a>
+    </div>
+    <div id="content-cgHonda"></div>
+  </div>
+
+  <!-- CarGurus Toyota -->
+  <div class="tab-panel" id="panel-cgToyota">
+    <div class="warn-box">CarGurus URL doesn't auto-filter "no accidents" or "clean title" — verify on each listing page. Deal rating shown in the badge.</div>
+    <div class="panel-header">
+      <div class="meta" id="meta-cgToyota">—</div>
+      <a class="search-link" target="_blank" rel="noopener" href="https://www.cargurus.com/Cars/inventorylisting/viewDetailsFilterViewInventoryListing.action?sourceContext=carGurusHomePageModel&entitySelectingHelper.selectedEntity=m7&zip=19063&distance=50&minPrice=8000&maxPrice=13000">Open full search →</a>
+    </div>
+    <div id="content-cgToyota"></div>
+  </div>
+
+  <!-- AutoTrader -->
+  <div class="tab-panel" id="panel-autotrader">
+    <div class="warn-box">AutoTrader URL doesn't auto-filter "no accidents" or "clean title" — toggle them on the page or verify each listing. "Price rating" badge shown when available.</div>
+    <div class="panel-header">
+      <div class="meta" id="meta-autotrader">—</div>
+      <a class="search-link" target="_blank" rel="noopener" href="https://www.autotrader.com/cars-for-sale/all-cars/cars-between-8000-and-13000/media-pa?makeCode=HONDA&makeCode=TOYOTA&searchRadius=50&zip=19063&sortBy=derivedpriceASC">Open full search →</a>
+    </div>
+    <div id="content-autotrader"></div>
+  </div>
+
+  <!-- TrueCar -->
+  <div class="tab-panel" id="panel-truecar">
+    <div class="note-box">TrueCar shows "No accidents" and "Clean title" badges on each qualifying listing — those are tagged below. Each TrueCar listing also has a Carfax button on the detail page.</div>
+    <div class="panel-header">
+      <div class="meta" id="meta-truecar">—</div>
+      <a class="search-link" target="_blank" rel="noopener" href="https://www.truecar.com/used-cars-for-sale/listings/honda/location-media-pa/">Open full search →</a>
+    </div>
+    <div id="content-truecar"></div>
+  </div>
+
+  <!-- Other sites launchpad -->
+  <div class="tab-panel" id="panel-othersites">
+    <div class="warn-box"><b>Sites that block automated fetching:</b> CarMax has zero inventory under $13k near you (cheapest Honda was $17,998, cheapest Toyota $16,998). Facebook and Craigslist work fine in your browser, but their bot protection blocks our automated daily refresh — these tabs link to fresh searches you can run manually.</div>
+    <div class="launch-grid">
+      <div class="launch-card">
+        <div class="nm">Facebook Marketplace</div>
+        <div class="why">Private sellers — best deals but most risk. Requires login. Always run the VIN.</div>
+        <div class="links">
+          <a target="_blank" rel="noopener" href="https://www.facebook.com/marketplace/107616379263823/cars/?minPrice=8000&maxPrice=13000&radius=50000&query=honda&exact=false">Honda</a>
+          <a target="_blank" rel="noopener" href="https://www.facebook.com/marketplace/107616379263823/cars/?minPrice=8000&maxPrice=13000&radius=50000&query=toyota&exact=false">Toyota</a>
+        </div>
+      </div>
+      <div class="launch-card">
+        <div class="nm">Craigslist Philadelphia</div>
+        <div class="why">Private + small dealers. URL pre-filters to clean title only. Read each post and run the VIN.</div>
+        <div class="links">
+          <a target="_blank" rel="noopener" href="https://philadelphia.craigslist.org/search/cta?postal=19063&search_distance=50&min_price=8000&max_price=13000&auto_make_model=honda&auto_title_status=1#search=1~gallery~0~0">Honda</a>
+          <a target="_blank" rel="noopener" href="https://philadelphia.craigslist.org/search/cta?postal=19063&search_distance=50&min_price=8000&max_price=13000&auto_make_model=toyota&auto_title_status=1#search=1~gallery~0~0">Toyota</a>
+        </div>
+      </div>
+      <div class="launch-card">
+        <div class="nm">eBay Motors</div>
+        <div class="why">Mix of dealers and private. Verify location filter applies — many ship from afar.</div>
+        <div class="links">
+          <a target="_blank" rel="noopener" href="https://www.ebay.com/b/Honda-Cars-and-Trucks/6001/bn_24016462?LH_BIN=1&LH_ItemCondition=3000&_udlo=8000&_udhi=13000&_stpos=19063&_sadis=50">Honda</a>
+          <a target="_blank" rel="noopener" href="https://www.ebay.com/b/Toyota-Cars-and-Trucks/6001/bn_24013392?LH_BIN=1&LH_ItemCondition=3000&_udlo=8000&_udhi=13000&_stpos=19063&_sadis=50">Toyota</a>
+        </div>
+      </div>
+      <div class="launch-card">
+        <div class="nm">CarMax</div>
+        <div class="why">No-haggle dealer. As of last refresh, no inventory under $13k near 19063 — cheapest Honda was $17,998.</div>
+        <div class="links">
+          <a target="_blank" rel="noopener" href="https://www.carmax.com/cars/honda?zip=19063">Honda</a>
+          <a target="_blank" rel="noopener" href="https://www.carmax.com/cars/toyota?zip=19063">Toyota</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buyer Checklist -->
+  <div class="tab-panel" id="panel-checklist">
+    <div class="checklist">
+      <h3>Pre-purchase checklist</h3>
+      <ul>
+        <li><b>Run the VIN through NMVTIS first</b> — free, catches salvage/flood/junk titles even when listing claims "clean."</li>
+        <li><b>Demand a Carfax or AutoCheck before any deposit.</b> Reputable sellers provide one; if they refuse, walk away.</li>
+        <li><b>Verify the title is in the seller's name</b> and matches their ID before exchanging money.</li>
+        <li><b>Get a pre-purchase inspection ($100–$200)</b> from an independent mechanic — non-negotiable on private-party sales.</li>
+        <li><b>Watch for "rebuilt" or "branded" language</b> — sometimes worded around to avoid the salvage flag.</li>
+        <li><b>Honda/Toyota high-mileage sweet spots:</b> 100k–150k mi is fine on a maintained Civic, Accord, Corolla, or Camry. Check timing belts on older 4-cylinders.</li>
+      </ul>
+    </div>
+    <h2>VIN check tools</h2>
+    <div class="vin-tools">
+      <a target="_blank" rel="noopener" href="https://vehiclehistory.bja.ojp.gov/">
+        <span class="t">NMVTIS (free)</span>
+        <span class="d">Federal title-history check</span>
+      </a>
+      <a target="_blank" rel="noopener" href="https://www.carfax.com/">
+        <span class="t">Carfax</span>
+        <span class="d">Paid — full accident, service history</span>
+      </a>
+      <a target="_blank" rel="noopener" href="https://www.autocheck.com/">
+        <span class="t">AutoCheck</span>
+        <span class="d">Paid — alternative to Carfax</span>
+      </a>
+      <a target="_blank" rel="noopener" href="https://www.iihs.org/ratings">
+        <span class="t">IIHS Safety Ratings</span>
+        <span class="d">Crash test scores by model/year</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script id="LISTINGS_DATA" type="application/json">
+{
+  "lastRefreshed": "2026-05-04T15:05:00-04:00",
+  "carscom": {
+    "totalFound": 22,
+    "url": "https://www.cars.com/shopping/results/?stock_type=used&makes[]=honda&makes[]=toyota&list_price_min=8000&list_price_max=13000&maximum_distance=50&zip=19063&no_accidents=true&clean_title=true&sort=list_price",
+    "listings": [
+      {"year":"2009","make":"Honda","model":"Civic","trim":"LX","mileage":119563,"price":8186,"vin":"2HGFA16569H322250","zip":"19711","url":"https://www.cars.com/vehicledetail/8243faab-152a-4909-bab5-4b74ba9bb200/"},
+      {"year":"2012","make":"Honda","model":"Civic","trim":"LX","mileage":125786,"price":8200,"vin":"19XFB2F57CE356606","zip":"18073","url":"https://www.cars.com/vehicledetail/fea5aa81-e509-4d8d-97d7-62384d0033a7/"},
+      {"year":"2009","make":"Toyota","model":"RAV4","trim":"Base","mileage":149289,"price":8295,"vin":"JTMBF33V795001372","zip":"08068","url":"https://www.cars.com/vehicledetail/b2d66ea8-63e9-4da3-88d5-ab54fae2eec4/"},
+      {"year":"2006","make":"Toyota","model":"Avalon","trim":"Limited","mileage":108269,"price":8481,"vin":"4T1BK36B16U126992","zip":"19038","url":"https://www.cars.com/vehicledetail/fddf24e3-baca-420d-9b83-9f3320e0735d/"},
+      {"year":"2012","make":"Honda","model":"Accord","trim":"SE","mileage":125182,"price":8495,"vin":"1HGCP2F31CA094184","zip":"08360","url":"https://www.cars.com/vehicledetail/27bfd3d6-7437-434a-8ea4-7b09cdc7c4ce/"},
+      {"year":"2011","make":"Toyota","model":"Corolla","trim":"LE","mileage":128938,"price":8495,"vin":"2T1BU4EE5BC722873","zip":"08360","url":"https://www.cars.com/vehicledetail/2035679c-fbbf-4c41-980a-bc78887efc0e/"},
+      {"year":"2011","make":"Toyota","model":"Corolla","trim":"S","mileage":110298,"price":8495,"vin":"2T1BU4EE7BC589615","zip":"08016","url":"https://www.cars.com/vehicledetail/164dae07-6178-4c14-8250-3bc3c8d14190/"},
+      {"year":"2010","make":"Honda","model":"Civic","trim":"DX-VP","mileage":79618,"price":8495,"vin":"2HGFA1F30AH520566","zip":"08360","url":"https://www.cars.com/vehicledetail/ce52a3a3-2163-4ab4-86fe-cfe2ae1ae4ba/"},
+      {"year":"2012","make":"Honda","model":"Crosstour","trim":"EX","mileage":134558,"price":8495,"vin":"5J6TF3H34CL001807","zip":"18974","url":"https://www.cars.com/vehicledetail/8820514f-c671-4cd0-85a9-dd51f43ecabd/"},
+      {"year":"2013","make":"Honda","model":"CR-V","trim":"LX","mileage":149922,"price":8499,"vin":"2HKRM4H34DH609098","zip":"19020","url":"https://www.cars.com/vehicledetail/c5a82ff1-804d-4940-83a8-9695a3afbb82/"}
+    ]
+  },
+  "cgHonda": {
+    "totalFound": 312,
+    "url": "https://www.cargurus.com/Cars/inventorylisting/viewDetailsFilterViewInventoryListing.action?sourceContext=carGurusHomePageModel&entitySelectingHelper.selectedEntity=m6&zip=19063&distance=50&minPrice=8000&maxPrice=13000",
+    "listings": [
+      {"year":"2012","make":"Honda","model":"CR-V","trim":"EX AWD","mileage":162306,"price":8000,"location":"Fairless Hills, PA","distance":"35","dealRating":"Great Deal","url":"https://www.cargurus.com/details/415763303"},
+      {"year":"2011","make":"Honda","model":"Ridgeline","trim":"RTL","mileage":181753,"price":8390,"location":"Philadelphia, PA","distance":"11","dealRating":"Good Deal","url":"https://www.cargurus.com/details/435039281"},
+      {"year":"2015","make":"Honda","model":"Accord","trim":"EX","mileage":115477,"price":8995,"location":"Pipersville, PA","distance":"36","dealRating":"Great Deal","url":"https://www.cargurus.com/details/446982762"},
+      {"year":"2014","make":"Honda","model":"Pilot","trim":"EX-L 4WD","mileage":139096,"price":9500,"location":"Fairless Hills, PA","distance":"35","dealRating":"Good Deal","url":"https://www.cargurus.com/details/446979945"},
+      {"year":"2012","make":"Honda","model":"CR-V","trim":"EX-L AWD","mileage":152181,"price":9797,"location":"West Chester, PA","distance":"9","dealRating":"Good Deal","url":"https://www.cargurus.com/details/425746721"},
+      {"year":"2010","make":"Honda","model":"CR-V","trim":"LX AWD","mileage":110745,"price":9990,"location":"Newtown Square, PA","distance":"4","dealRating":"Fair Deal","url":"https://www.cargurus.com/details/443391752"},
+      {"year":"2013","make":"Honda","model":"Pilot","trim":"EX 4WD","mileage":121715,"price":9995,"location":"Philadelphia, PA","distance":"26","dealRating":"Good Deal","url":"https://www.cargurus.com/details/446160317"},
+      {"year":"2015","make":"Honda","model":"Civic Coupe","trim":"LX","mileage":119476,"price":10843,"location":"Langhorne, PA","distance":"33","dealRating":"Fair Deal","url":"https://www.cargurus.com/details/446524027"},
+      {"year":"2016","make":"Honda","model":"Civic Coupe","trim":"Touring","mileage":124540,"price":10995,"location":"Levittown, PA","distance":"34","dealRating":"Good Deal","url":"https://www.cargurus.com/details/426485690"},
+      {"year":"2018","make":"Honda","model":"Civic","trim":"LX","mileage":146067,"price":11129,"location":"Philadelphia, PA","distance":"18","dealRating":"Good Deal","url":"https://www.cargurus.com/details/444714370"}
+    ]
+  },
+  "cgToyota": {
+    "totalFound": 259,
+    "url": "https://www.cargurus.com/Cars/inventorylisting/viewDetailsFilterViewInventoryListing.action?sourceContext=carGurusHomePageModel&entitySelectingHelper.selectedEntity=m7&zip=19063&distance=50&minPrice=8000&maxPrice=13000",
+    "listings": [
+      {"year":"2014","make":"Toyota","model":"Sienna","trim":"L 7-Passenger","mileage":127220,"price":8100,"location":"Malvern, PA","distance":"11","dealRating":"Great Deal","url":"https://www.cargurus.com/details/446740737"},
+      {"year":"2012","make":"Toyota","model":"RAV4","trim":"Base 4WD","mileage":121995,"price":8399,"location":"Trenton, NJ","distance":"41","dealRating":"Great Deal","url":"https://www.cargurus.com/details/445710814"},
+      {"year":"2006","make":"Toyota","model":"Avalon","trim":"Limited","mileage":108269,"price":8481,"location":"Glenside, PA","distance":"20","dealRating":"Good Deal","url":"https://www.cargurus.com/details/446700069"},
+      {"year":"2008","make":"Toyota","model":"Tundra","trim":"","mileage":173149,"price":8966,"location":"Thorndale, PA","distance":"19","dealRating":"Good Deal","url":"https://www.cargurus.com/details/446139575"},
+      {"year":"2010","make":"Toyota","model":"Corolla","trim":"S","mileage":106961,"price":9080,"location":"Philadelphia, PA","distance":"12","dealRating":"Fair Deal","url":"https://www.cargurus.com/details/443993594"},
+      {"year":"2013","make":"Toyota","model":"RAV4","trim":"Limited AWD","mileage":172621,"price":9900,"location":"Downingtown, PA","distance":"15","dealRating":"Good Deal","url":"https://www.cargurus.com/details/429313144"},
+      {"year":"2012","make":"Toyota","model":"RAV4","trim":"Base 4WD","mileage":112294,"price":9900,"location":"Fairless Hills, PA","distance":"35","dealRating":"Good Deal","url":"https://www.cargurus.com/details/414244090"},
+      {"year":"2013","make":"Toyota","model":"Prius c","trim":"Three","mileage":108006,"price":9985,"location":"Ephrata, PA","distance":"44","dealRating":"Fair Deal","url":"https://www.cargurus.com/details/437862317"},
+      {"year":"2011","make":"Toyota","model":"Avalon","trim":"Limited","mileage":151968,"price":10939,"location":"West Chester, PA","distance":"8","dealRating":"Fair Deal","url":"https://www.cargurus.com/details/447046853"},
+      {"year":"2010","make":"Toyota","model":"Venza","trim":"","mileage":77315,"price":10995,"location":"Douglassville, PA","distance":"28","dealRating":"Great Deal","url":"https://www.cargurus.com/details/445090463"}
+    ]
+  },
+  "autotrader": {
+    "totalFound": 271,
+    "url": "https://www.autotrader.com/cars-for-sale/all-cars/cars-between-8000-and-13000/media-pa?makeCode=HONDA&makeCode=TOYOTA&searchRadius=50&zip=19063&sortBy=derivedpriceASC",
+    "listings": [
+      {"year":"2004","make":"Honda","model":"CR-V","trim":"EX","mileage":171000,"price":8000,"distance":"28.99 mi","dealRating":"","url":"https://www.autotrader.com/cars-for-sale/vehicle/771580873"},
+      {"year":"2012","make":"Honda","model":"CR-V","trim":"EX","mileage":162000,"price":8000,"distance":"30.65 mi","dealRating":"Great Price","url":"https://www.autotrader.com/cars-for-sale/vehicle/748008222"},
+      {"year":"2009","make":"Honda","model":"Civic","trim":"LX","mileage":119000,"price":8186,"distance":"23.87 mi","dealRating":"","url":"https://www.autotrader.com/cars-for-sale/vehicle/779021938"},
+      {"year":"2013","make":"Honda","model":"Civic","trim":"LX","mileage":163000,"price":8200,"distance":"15.12 mi","dealRating":"Great Price","url":"https://www.autotrader.com/cars-for-sale/vehicle/779094819"},
+      {"year":"2011","make":"Toyota","model":"Corolla","trim":"LE","mileage":156000,"price":8319,"distance":"23.94 mi","dealRating":"","url":"https://www.autotrader.com/cars-for-sale/vehicle/776658239"},
+      {"year":"2009","make":"Toyota","model":"Avalon","trim":"XLS","mileage":149000,"price":8342,"distance":"10.36 mi","dealRating":"","url":"https://www.autotrader.com/cars-for-sale/vehicle/772667112"}
+    ]
+  },
+  "truecar": {
+    "totalFound": 5,
+    "url": "https://www.truecar.com/used-cars-for-sale/listings/honda/location-media-pa/",
+    "listings": [
+      {"year":"2011","make":"Toyota","model":"Sienna","trim":"","mileage":0,"price":8995,"noAccidents":true,"cleanTitle":true,"dealRating":"Excellent price"},
+      {"year":"2012","make":"Honda","model":"CR-V","trim":"","mileage":0,"price":9797,"noAccidents":true,"cleanTitle":true,"dealRating":"Excellent price","url":"https://www.truecar.com/used-cars-for-sale/listing/JHLRM4H78CC016831/2012-honda-cr-v/"},
+      {"year":"2013","make":"Toyota","model":"RAV4","trim":"","mileage":0,"price":9900,"noAccidents":true,"cleanTitle":true,"dealRating":"Excellent price"},
+      {"year":"2009","make":"Toyota","model":"Camry","trim":"","mileage":0,"price":9995,"noAccidents":true,"cleanTitle":true,"dealRating":"Great price"},
+      {"year":"2016","make":"Toyota","model":"RAV4","trim":"","mileage":0,"price":12966,"noAccidents":true,"cleanTitle":true,"dealRating":"Excellent price"}
+    ]
+  },
+  "top10": {
+    "introHtml": "<p><b>Best buys for a 19-year-old female driver</b>, ranked across all sites. Criteria weighted: verified accident/title status, model fit (sedan or small CUV preferred over coupes/trucks/3-row SUVs), insurance class (4-cyl 4-door automatic = cheapest), parts/service availability, mileage-to-year value, and modern safety tech.</p><p>Every <b>View listing</b> button below opens the actual vehicle detail page on the source site — no more search-page redirects. Cars without a verified accident/title chip should be cross-checked via the free NMVTIS check link.</p>",
+    "picks": [
+      {
+        "rank": 1, "year": "2010", "make": "Honda", "model": "Civic", "trim": "DX-VP",
+        "price": 8495, "mileage": 79618, "source": "Cars.com", "location": "ZIP 08360",
+        "url": "https://www.cars.com/vehicledetail/ce52a3a3-2163-4ab4-86fe-cfe2ae1ae4ba/",
+        "verified": ["No accidents", "Clean title"], "dealRating": "",
+        "whyGood": "Sweet spot of low miles (79k), low insurance class, and unbeatable parts/service availability. Civic LX/DX is the default first-car for a reason — quiet, easy to drive, 28+ MPG, and any mechanic can work on it. Side airbags and ESC standard.",
+        "whatToVerify": "Confirm 5-speed automatic transmission service history (8th-gen Civic auto-trans had a cooler-line recall — VIN check at honda.com/recalls). Tires this old often have cracked sidewalls; budget $400 if so. Test A/C performance.",
+        "bottomLine": "Highest-confidence pick on the list — flexible only on the spartan DX-VP trim (manual windows, basic stereo)."
+      },
+      {
+        "rank": 2, "year": "2012", "make": "Honda", "model": "CR-V", "trim": "LX",
+        "price": 9797, "mileage": 0, "source": "TrueCar",
+        "url": "https://www.truecar.com/used-cars-for-sale/listing/JHLRM4H78CC016831/2012-honda-cr-v/",
+        "verified": ["No accidents", "Clean title"], "dealRating": "Excellent price",
+        "whyGood": "Verified accident-free + clean title. Small CUV — easy to park, tall driving position, ~25 MPG. Honda's K24 2.4L is bulletproof. The CR-V is the #1 first-SUV for new drivers nationwide. ESC and 6 airbags standard for 2012.",
+        "whatToVerify": "A/C compressor on 2012–2014 CR-V is a known weak point ($800–1,000 fix when it goes — listen for buzzing on test drive). Confirm AWD vs FWD (AWD adds rear-diff service every 30k mi). Click through to verify exact mileage — TrueCar's card hid it.",
+        "bottomLine": "Best small-SUV pick — verified clean accident history makes this a near-tie with #1 if mileage is reasonable."
+      },
+      {
+        "rank": 3, "year": "2018", "make": "Honda", "model": "Civic", "trim": "LX",
+        "price": 11129, "mileage": 146067, "source": "CarGurus", "location": "Philadelphia, PA",
+        "url": "https://www.cargurus.com/details/444714370",
+        "verified": [], "dealRating": "Good Deal",
+        "whyGood": "Only car on the list with Honda Sensing standard: automatic emergency braking, lane-keep assist, adaptive cruise, road-departure mitigation. For a new driver, that suite is the single most impactful safety addition you can buy. 10th-gen Civic is also IIHS Top Safety Pick.",
+        "whatToVerify": "146k miles is high — CVT fluid service is critical (Honda calls for it every 25k–40k mi). LX has the 2.0L NA engine (good); confirm it's not the 1.5L turbo (more failure modes). Inspect brakes and tires for the mileage. Run NMVTIS on the VIN for clean-title check.",
+        "bottomLine": "Highest safety-tech ceiling on the list — budget $1,500–2,500 for catch-up maintenance in year one."
+      },
+      {
+        "rank": 4, "year": "2015", "make": "Honda", "model": "Accord", "trim": "EX",
+        "price": 8995, "mileage": 115477, "source": "CarGurus", "location": "Pipersville, PA",
+        "url": "https://www.cargurus.com/details/446982762",
+        "verified": [], "dealRating": "Great Deal",
+        "whyGood": "9th-gen Accord with Earth Dreams 2.4L — one of Honda's most reliable engines ever. EX adds sunroof and alloys without going to the V6 (which costs more to insure). Mid-size means bigger crumple zones than Civic. IIHS Top Safety Pick.",
+        "whatToVerify": "EX has CVT — confirm fluid service history; the CVT lives or dies on 30k-mile drains. Brake-actuator recall (2013–2015 Accord) — check the open-recalls VIN tool at honda.com. Carpet/sunroof drains for water staining. Run NMVTIS for title/accident check.",
+        "bottomLine": "Best 'grows with her' choice — comfortable for road trips, still cheap to operate."
+      },
+      {
+        "rank": 5, "year": "2010", "make": "Honda", "model": "CR-V", "trim": "LX AWD",
+        "price": 9990, "mileage": 110745, "source": "CarGurus", "location": "Newtown Square, PA",
+        "url": "https://www.cargurus.com/details/443391752",
+        "verified": [], "dealRating": "Fair Deal",
+        "whyGood": "Only 4 miles from Media — the closest car on the entire list, easy to drive over and inspect this weekend. 3rd-gen CR-V with K24 2.4L (bulletproof Honda engine). 110k mi is moderate for a 15-year-old SUV. AWD for winter; tall driving position helps a new driver.",
+        "whatToVerify": "Last year of 3rd-gen — A/C compressor failures less common than 2012-2014 but verify cooling. Rear differential fluid every 30k mi for AWD; ask if it's been done. Timing chain (no belt to replace, but tensioner can wear). Run NMVTIS for accident/title.",
+        "bottomLine": "Most-convenient pick — close enough to inspect on a Saturday morning, no road trip needed."
+      },
+      {
+        "rank": 6, "year": "2012", "make": "Honda", "model": "Civic", "trim": "LX",
+        "price": 8200, "mileage": 125786, "source": "Cars.com", "location": "ZIP 18073",
+        "url": "https://www.cars.com/vehicledetail/fea5aa81-e509-4d8d-97d7-62384d0033a7/",
+        "verified": ["No accidents", "Clean title"], "dealRating": "",
+        "whyGood": "9th-gen Civic, mechanically simpler than the 10th gen — 1.8L NA + 5-speed auto, no turbo or CVT. Verified clean title and no accidents per Cars.com filter. Insurance class as cheap as it gets for a sedan.",
+        "whatToVerify": "Front lower-control-arm bushings start clunking around this mileage; not safety-critical but $300 fix. Listing is in Pottstown area — verify mileage logging matches Carfax. Check timing-chain rattle on cold start.",
+        "bottomLine": "Backup if the #1 Civic sells. Same idea, more miles, slightly newer body shell."
+      },
+      {
+        "rank": 7, "year": "2012", "make": "Honda", "model": "Accord", "trim": "SE",
+        "price": 8495, "mileage": 125182, "source": "Cars.com", "location": "ZIP 08360",
+        "url": "https://www.cars.com/vehicledetail/27bfd3d6-7437-434a-8ea4-7b09cdc7c4ce/",
+        "verified": ["No accidents", "Clean title"], "dealRating": "",
+        "whyGood": "8th-gen Accord (final year), 2.4L i-VTEC + traditional 5-speed auto — no CVT to worry about. Verified accident-free + clean title. SE trim adds heated seats and alloys. ESC and side curtains standard.",
+        "whatToVerify": "5AT torque-converter shudder is common at this mileage if fluid was never changed; flush is $200, replacement is $2,000. P0420 catalyst code is common — fails PA inspection. Get a pre-purchase OBD-II scan.",
+        "bottomLine": "More mid-size for the same money as a Civic. Transmission is the gamble — pre-purchase scan is non-negotiable."
+      },
+      {
+        "rank": 8, "year": "2012", "make": "Toyota", "model": "RAV4", "trim": "Base 4WD",
+        "price": 8399, "mileage": 121995, "source": "CarGurus", "location": "Trenton, NJ",
+        "url": "https://www.cargurus.com/details/445710814",
+        "verified": [], "dealRating": "Great Deal",
+        "whyGood": "Last year of 3rd-gen RAV4 — simpler and more reliable than the 4th-gen redesign. 2.5L 2AR-FE engine (good engine, replaced the oil-burning 2AZ). Base 4WD trim. 121k mi is well within healthy range. CarGurus rates this a Great Deal.",
+        "whatToVerify": "3rd-gen RAV4 had a known steering shaft U-joint clunk — fix is $300. Base trim has cloth seats and crank windows; verify A/C and rear washer work. AWD rear-diff fluid service every 30k mi. Run NMVTIS for accident/title.",
+        "bottomLine": "Honest value pick — older generation but proven and ~$1,500 cheaper than a comparable 4th-gen RAV4."
+      },
+      {
+        "rank": 9, "year": "2013", "make": "Toyota", "model": "Prius c", "trim": "Three",
+        "price": 9985, "mileage": 108006, "source": "CarGurus", "location": "Ephrata, PA",
+        "url": "https://www.cargurus.com/details/437862317",
+        "verified": [], "dealRating": "Fair Deal",
+        "whyGood": "50 MPG city — by far the cheapest car to fuel on the entire list. Hybrid system (NiMH battery) is bulletproof in this generation. 'Three' trim adds nav, alloys, smart key. Low mileage for the year. Insurance class similar to Corolla.",
+        "whatToVerify": "Confirm hybrid battery health on test drive — should hold a charge through stop-and-go without engine running constantly. 12V auxiliary battery is small and often dead at this age; $200 to replace. Tires are uncommon size — budget $500 for a set. Run NMVTIS.",
+        "bottomLine": "If gas savings matter (a 19yo commuting to school/work loves a Prius), this saves real money over a sedan."
+      },
+      {
+        "rank": 10, "year": "2011", "make": "Toyota", "model": "Corolla", "trim": "S",
+        "price": 8495, "mileage": 110298, "source": "Cars.com", "location": "ZIP 08016",
+        "url": "https://www.cars.com/vehicledetail/164dae07-6178-4c14-8250-3bc3c8d14190/",
+        "verified": ["No accidents", "Clean title"], "dealRating": "",
+        "whyGood": "10th-gen Corolla, 1.8L 2ZR-FE — boring, reliable, parts cost nothing. 'S' trim is cosmetic only (spoiler, fog lights — same engine and insurance class as LE). Lowest fuel + insurance + maintenance cost on this list.",
+        "whatToVerify": "4-speed auto is dated but dependable; check fluid color on the dipstick (pink = good, brown = neglected). Watch for P0171 lean code from a dirty MAF — $50 cleaner fix. Tires age out before they wear at this mileage; budget $400 for a set.",
+        "bottomLine": "If point-A-to-B reliability and lowest possible operating cost is the priority, this is the rational answer."
+      }
+    ]
+  }
+}
+</script>
+
+<script>
+(function () {
+  // Parse data
+  var DATA = {};
+  try { DATA = JSON.parse(document.getElementById("LISTINGS_DATA").textContent); } catch (e) {}
+
+  // Date pill — show last refreshed time
+  var d = DATA.lastRefreshed ? new Date(DATA.lastRefreshed) : new Date();
+  document.getElementById("datePill").textContent =
+    "Refreshed " + d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " · " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+  // Tabs
+  var tabs = document.querySelectorAll(".tab");
+  var panels = document.querySelectorAll(".tab-panel");
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      tabs.forEach(function (x) { x.classList.remove("active"); });
+      panels.forEach(function (p) { p.classList.remove("active"); });
+      t.classList.add("active");
+      var p = document.getElementById("panel-" + t.dataset.tab);
+      if (p) p.classList.add("active");
+    });
+  });
+
+  // Helpers
+  function nfmt(n) { return Number(n || 0).toLocaleString("en-US"); }
+  function dollar(n) { return "$" + nfmt(n); }
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function dealClass(r) {
+    if (!r) return "";
+    var word = r.split(" ")[0]; // Great/Good/Fair/High/Excellent
+    return "deal-" + word;
+  }
+
+  function renderListing(l, source) {
+    var title = (l.year ? l.year + " " : "") + (l.make ? l.make + " " : "") + (l.model || "");
+    var dealHtml = l.dealRating ? '<div class="deal-badge ' + dealClass(l.dealRating) + '">' + escapeHtml(l.dealRating) + '</div>' : "";
+    var priceHtml = l.price ? dollar(l.price) : "—";
+    var specs = [];
+    if (l.mileage && l.mileage > 0) specs.push(nfmt(l.mileage) + " mi");
+    if (l.location) specs.push(escapeHtml(l.location));
+    else if (l.zip) specs.push("ZIP " + escapeHtml(l.zip));
+    if (l.distance) {
+      var distStr = String(l.distance).replace(/\s*mi\.?\s*(away)?$/i, "");
+      specs.push(escapeHtml(distStr) + " mi away");
+    }
+    var verifyChips = "";
+    if (l.noAccidents || l.cleanTitle) {
+      verifyChips = '<div class="verify-row">'
+        + (l.noAccidents ? '<span class="vchip">✓ No accidents</span>' : "")
+        + (l.cleanTitle ? '<span class="vchip">✓ Clean title</span>' : "")
+        + '</div>';
+    }
+    var actionUrl = l.url || (DATA[source] && DATA[source].url) || "#";
+    var btnLabel = l.url ? "View listing" : "Open " + source + " search";
+    return '<div class="listing">'
+      + dealHtml
+      + '<div class="hd">' + escapeHtml(title) + '</div>'
+      + (l.trim ? '<div class="trim">' + escapeHtml(l.trim) + '</div>' : "")
+      + '<div class="price">' + priceHtml + '</div>'
+      + (specs.length ? '<div class="specs">' + specs.map(function (s) { return '<span>' + s + '</span>'; }).join("") + '</div>' : "")
+      + verifyChips
+      + '<a class="view" target="_blank" rel="noopener" href="' + escapeHtml(actionUrl) + '">' + btnLabel + '</a>'
+      + '</div>';
+  }
+
+  function renderTab(key, sourceName) {
+    var content = document.getElementById("content-" + key);
+    var meta = document.getElementById("meta-" + key);
+    var src = DATA[key];
+    if (!src || !src.listings || !src.listings.length) {
+      content.innerHTML = '<div class="empty">No listings on the last refresh. Try the "Open full search" link or refresh.</div>';
+      meta.textContent = "0 listings";
+      return;
+    }
+    var t = src.listings.slice(0, 10);
+    var setBadge = function (n) {
+      var btn = document.querySelector('.tab[data-tab="' + key + '"]');
+      if (!btn) return;
+      var b = btn.querySelector(".badge-count");
+      if (!b) { b = document.createElement("span"); b.className = "badge-count"; btn.appendChild(b); }
+      b.textContent = n;
+    };
+    setBadge(t.length);
+    var totalNote = src.totalFound ? src.totalFound + " total found · " : "";
+    meta.innerHTML = '<span class="stat">' + totalNote + '</span>showing top ' + t.length + ' under $13,000';
+    content.innerHTML = '<div class="listing-grid">' + t.map(function (l) { return renderListing(l, key); }).join("") + '</div>';
+  }
+
+  function renderTop10() {
+    var src = DATA.top10;
+    var introEl = document.getElementById("top10-intro");
+    var contentEl = document.getElementById("content-top10");
+    if (!src || !src.picks) {
+      contentEl.innerHTML = '<div class="empty">Top 10 analysis not available — will populate after the next refresh.</div>';
+      return;
+    }
+    introEl.classList.add("top10-intro");
+    introEl.innerHTML = src.introHtml || "";
+    var html = "";
+    src.picks.forEach(function (p) {
+      var ymm = (p.year ? p.year + " " : "") + (p.make ? p.make + " " : "") + (p.model || "");
+      var miles = p.mileage > 0 ? nfmt(p.mileage) + " mi" : "Mileage on listing";
+      var verifyTags = (p.verified || []).map(function (v) { return '<span class="verify-tag">✓ ' + escapeHtml(v) + '</span>'; }).join("");
+      var dealHtml = p.dealRating ? '<span class="deal-tag">' + escapeHtml(p.dealRating) + '</span>' : "";
+      var locTag = p.location ? '<span class="meta-tag">' + escapeHtml(p.location) + '</span>' : "";
+      html += '<div class="pick rank-' + p.rank + '">'
+        +   '<div class="rank">' + p.rank + '</div>'
+        +   '<div class="body">'
+        +     '<div class="title-row">'
+        +       '<span class="ymm">' + escapeHtml(ymm) + '</span>'
+        +       (p.trim ? '<span class="trim">' + escapeHtml(p.trim) + '</span>' : "")
+        +     '</div>'
+        +     '<div class="meta-row">'
+        +       '<span class="price-tag">' + dollar(p.price) + '</span>'
+        +       '<span class="meta-tag">' + escapeHtml(miles) + '</span>'
+        +       locTag
+        +       '<span class="source-tag">' + escapeHtml(p.source) + '</span>'
+        +       verifyTags
+        +       dealHtml
+        +     '</div>'
+        +     '<div class="section-grid">'
+        +       '<div class="section good"><div class="lbl">Why it works</div><p>' + escapeHtml(p.whyGood) + '</p></div>'
+        +       '<div class="section verify"><div class="lbl">What to verify</div><p>' + escapeHtml(p.whatToVerify) + '</p></div>'
+        +       '<div class="section bottom"><div class="lbl">Bottom line</div><p>' + escapeHtml(p.bottomLine) + '</p></div>'
+        +     '</div>'
+        +     '<div class="actions">'
+        +       '<a target="_blank" rel="noopener" href="' + escapeHtml(p.url) + '">View listing</a>'
+        +       '<a class="secondary" target="_blank" rel="noopener" href="https://vehiclehistory.bja.ojp.gov/">VIN check (NMVTIS)</a>'
+        +     '</div>'
+        +   '</div>'
+        + '</div>';
+    });
+    contentEl.innerHTML = html;
+  }
+
+  // Render every tab
+  renderTop10();
+  renderTab("carscom", "Cars.com");
+  renderTab("cgHonda", "CarGurus");
+  renderTab("cgToyota", "CarGurus");
+  renderTab("autotrader", "AutoTrader");
+  renderTab("truecar", "TrueCar");
+})();
+</script>
+</body>
+</html>
